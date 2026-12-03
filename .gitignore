@@ -15,3 +15,7 @@ __pycache__/
 # OS 및 에디터 설정
 .DS_Store
 *.code-workspace
+
+# 논문 초안 및 발표 문서 (로컬 보관용)
+docs/
+
