@@ -160,20 +160,10 @@ def evaluate_feature_subset(df, feature_cols, n_splits=5):
 
 def main():
     # Load dataset
-    csv_file = 'preprocessed_features_dataset.csv'
-    if not os.path.exists(csv_file):
-        csv_file = 'preprocessed_features.csv'
-    
-    if not os.path.exists(csv_file):
-        print(f"Error: Dataset CSV file not found in {os.getcwd()}")
-        sys.exit(1)
-
-    print(f"=== Loading dataset from {csv_file} ===")
+    csv_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'preprocessed_features.csv')
     df = pd.read_csv(csv_file)
-    print(f"Dataset Shape: {df.shape}")
-    print(f"Total Unique Patients: {df['participant_id'].nunique()}")
-    print(f"Outcome Distribution: S(1)={sum(df['outcome']==1)}, F(0)={sum(df['outcome']==0)}")
-    print("=" * 60)
+    print(f'데이터 로드: {csv_file} | {df.shape} | 환자 {df["participant_id"].nunique()}명')
+    print(f'예후 분포: 성공(1)={sum(df["outcome"]==1)}, 실패(0)={sum(df["outcome"]==0)}')
 
     # 1. Evaluate Group A + B (Full Features)
     print("\n[1] Evaluating Group A + B (Full 15 Features)...")
@@ -195,16 +185,12 @@ def main():
     combined_res = combined_res[['Feature_Set', 'Model', 'ROC-AUC', 'PR-AUC', 'Accuracy', 'F1-Score']]
     combined_res.sort_values(by=['Model', 'Feature_Set'], inplace=True)
 
-    print("\n" + "=" * 80)
-    print("=== PROFESSOR EXPERIMENT 1 & 3 SUMMARY RESULTS (Group K-Fold CV) ===")
-    print("=" * 80)
+    print('\n[요약 결과 - Group K-Fold CV]')
     print(combined_res.to_string(index=False))
-    print("=" * 80)
 
-    # Save to CSV
-    out_csv = 'experiment_1_feature_ablation_results.csv'
+    out_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'experiment_1_feature_ablation_results.csv')
     combined_res.to_csv(out_csv, index=False)
-    print(f"\nSaved ablation experiment results to {out_csv}")
+    print(f'\n저장 완료: {out_csv}')
 
 if __name__ == '__main__':
     main()
