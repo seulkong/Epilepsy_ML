@@ -43,7 +43,7 @@ def process_single_run_30s(item):
 
 def main():
     df_part = pipeline.load_participants()
-    with open(os.path.join(BASE_DIR, 'data', 's3_keys.json')) as f:
+    with open(os.path.join(BASE_DIR, 'data_ds004100', 's3_keys.json')) as f:
         keys = json.load(f)
 
     elec_keys = [k for k in keys if k.endswith('_electrodes.tsv')]
@@ -82,7 +82,7 @@ def main():
                 records.append(rec)
 
     df_out = pd.DataFrame(records).sort_values(by=['participant_id', 'run_id'])
-    out_path = os.path.join(BASE_DIR, 'data', 'preprocessed_features_30s.csv')
+    out_path = os.path.join(BASE_DIR, 'data_ds004100', 'preprocessed_features_30s.csv')
     df_out.to_csv(out_path, index=False)
     print(f'저장 완료: {out_path} ({len(df_out)}건)')
 

@@ -116,7 +116,7 @@ def main():
     args = ap.parse_args()
     os.makedirs(RES, exist_ok=True)
 
-    base = pd.read_csv(os.path.join(ROOT, 'data', 'preprocessed_features.csv'))
+    base = pd.read_csv(os.path.join(ROOT, 'data_ds004100', 'preprocessed_features.csv'))
     pre_path = os.path.join(FEAT, 'ssl_embeddings_pretrained_shortterm.csv')
     if not os.path.exists(pre_path):
         pre_path = os.path.join(FEAT, 'ssl_embeddings_pretrained.csv')

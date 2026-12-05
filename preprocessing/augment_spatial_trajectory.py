@@ -43,11 +43,11 @@ def augment_train_fold_only(df_train, num_augmented_copies=2, jitter_std_mm=1.0,
 
 
 if __name__ == '__main__':
-    csv_in = os.path.join(BASE_DIR, 'data', 'preprocessed_features.csv')
+    csv_in = os.path.join(BASE_DIR, 'data_ds004100', 'preprocessed_features.csv')
     df_raw = pd.read_csv(csv_in)
     print(f'데이터 로드 완료: {len(df_raw)}건 / 환자 {df_raw["participant_id"].nunique()}명')
 
     df_aug = augment_train_fold_only(df_raw, num_augmented_copies=2)
-    out_csv = os.path.join(BASE_DIR, 'data', 'preprocessed_features_option2_augmented.csv')
+    out_csv = os.path.join(BASE_DIR, 'data_ds004100', 'preprocessed_features_option2_augmented.csv')
     df_aug.to_csv(out_csv, index=False)
     print(f'증강 저장 완료: {out_csv} ({df_aug.shape[0]}행, {df_aug.shape[1]}열)')

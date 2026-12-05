@@ -103,7 +103,7 @@ def evaluate_feature_subset(df, feature_cols, n_splits=5):
     unique_groups = np.unique(groups)
     actual_n_splits = min(n_splits, len(unique_groups))
     
-    gkf = GroupKFold(n_splits=actual_n_splits)
+    gkf = GroupKFold(n_splits=actual_n_splits)  #### 환자 단위 분할: 동일 환자가 train/test에 섞이지 않게 차단
     models = get_models()
     
     results = []
@@ -113,15 +113,15 @@ def evaluate_feature_subset(df, feature_cols, n_splits=5):
         y_pred_prob_all = []
         y_pred_class_all = []
 
-        for train_idx, test_idx in gkf.split(X, y, groups):
+        for train_idx, test_idx in gkf.split(X, y, groups):  #### participant_id(groups) 기준으로 5-fold 분할
             X_train, X_test = X[train_idx], X[test_idx]
             y_train, y_test = y[train_idx], y[test_idx]
 
             # Scaling for models sensitive to scale
             if model_name in ['LogisticRegression', 'MLPClassifier']:
                 scaler = StandardScaler()
-                X_train = scaler.fit_transform(X_train)
-                X_test = scaler.transform(X_test)
+                X_train = scaler.fit_transform(X_train)  #### 반드시 학습(train) 데이터만으로 정규화 기준 계산
+                X_test = scaler.transform(X_test)  #### 평가(test) 데이터는 학습 기준 그대로 변환만 수행
 
             model.fit(X_train, y_train)
 
@@ -160,7 +160,7 @@ def evaluate_feature_subset(df, feature_cols, n_splits=5):
 
 def main():
     # Load dataset
-    csv_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'preprocessed_features.csv')
+    csv_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data_ds004100', 'preprocessed_features.csv')
     df = pd.read_csv(csv_file)
     print(f'데이터 로드: {csv_file} | {df.shape} | 환자 {df["participant_id"].nunique()}명')
     print(f'예후 분포: 성공(1)={sum(df["outcome"]==1)}, 실패(0)={sum(df["outcome"]==0)}')

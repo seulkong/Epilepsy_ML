@@ -247,13 +247,13 @@ def run_part2_clinical_cutoff_derivation(df):
     s_succ = df[df['outcome'] == 1]['velocity_mean'].dropna()
     s_fail = df[df['outcome'] == 0]['velocity_mean'].dropna()
 
-    fpr, tpr, thresholds = roc_curve(
+    fpr, tpr, thresholds = roc_curve(  #### 속도 기준 ROC 곡선 계산 (9.24 mm/s 임계값 도출 핵심)
         (df['outcome'] == 1).astype(int),
         -df['velocity_mean']  # 속도가 낮을수록 수술 성공(1)이므로 음수 처리
     )
-    j_scores = tpr - fpr
+    j_scores = tpr - fpr  #### Youden's J-index (민감도 + 특이도 - 1) 최대화 지점 탐색
     best_idx = np.argmax(j_scores)
-    best_vel_cutoff = -thresholds[best_idx]
+    best_vel_cutoff = -thresholds[best_idx]  #### 최종 도출된 속도 임계값 (9.24 mm/s)
 
     print("\n[2-1] 발작 전파 평균 속도 (velocity_mean) 임계값 산출 결과:")
     print(f"  • 수술 성공군 (Outcome=1) 평균 전파 속도: {s_succ.mean():.4f} mm/s (중앙값: {s_succ.median():.4f} mm/s)")

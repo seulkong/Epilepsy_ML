@@ -1,12 +1,3 @@
-#!/usr/bin/env python3
-"""
-OpenNeuro ds004100 iEEG Preprocessing & Spatial Feature Extraction Pipeline
--------------------------------------------------------------------------
-Author: Bioinformatics & Signal Processing Data Engineer
-Task: Transform raw iEEG files, electrode 3D coordinates (MNI152/fsaverage), 
-      and resection/SOZ metadata into preprocessed_features.csv.
-"""
-
 import os
 import re
 import io
@@ -251,10 +242,10 @@ def extract_trajectory_and_features(edf_key, metadata, t_onset, t_offset, max_du
         if power_sum == 0:
             weights = np.ones(len(matched_chs)) / len(matched_chs)
         else:
-            weights = (rms_power**2) / power_sum
+            weights = (rms_power**2) / power_sum  #### 식 (5): 전력 제곱 기반 채널 가중치 w_k(t)
 
         # Instantaneous 3D power-weighted centroid position
-        r_t = np.sum(coords_matrix * weights[:, np.newaxis], axis=0)  # Shape: (3,)
+        r_t = np.sum(coords_matrix * weights[:, np.newaxis], axis=0)  #### 식 (6): 3D 발작 중심 좌표 R(t)
         trajectory.append(r_t)
 
     trajectory = np.array(trajectory)  # Shape: (K, 3)
@@ -265,26 +256,26 @@ def extract_trajectory_and_features(edf_key, metadata, t_onset, t_offset, max_du
     # Feature Derivation
     # 1. Distances to resection center
     dists_to_resect = np.linalg.norm(trajectory - c_resect, axis=1)  # mm
-    min_dist_to_resect = float(np.min(dists_to_resect))
-    mean_dist_to_resect = float(np.mean(dists_to_resect))
+    min_dist_to_resect = float(np.min(dists_to_resect))  #### 식 (12): 절제 중심까지의 최소 거리 d_min
+    mean_dist_to_resect = float(np.mean(dists_to_resect))  #### 식 (13): 평균 이격 거리 d_mean
 
     # 2. Residence ratio (% of frames inside resection volume boundary)
     in_mask_count = np.sum(dists_to_resect <= r_resect)
-    residence_ratio = float((in_mask_count / len(trajectory)) * 100.0)
+    residence_ratio = float((in_mask_count / len(trajectory)) * 100.0)  #### 식 (9): 유효 절제 반경 내 체류 비율
 
     # 3. Trajectory velocity (mm/s)
     if len(trajectory) > 1:
         frame_diffs = np.linalg.norm(np.diff(trajectory, axis=0), axis=1)  # mm between steps
-        velocities = frame_diffs / step_sec  # mm/s
-        velocity_mean = float(np.mean(velocities))
-        velocity_max = float(np.max(velocities))
+        velocities = frame_diffs / step_sec  #### 식 (7): 각 시점의 발작 전파 속도 v(t)
+        velocity_mean = float(np.mean(velocities))  #### 식 (8): 평균 전파 속도 v_mean
+        velocity_max = float(np.max(velocities))  #### 식 (10): 최대 전파 속도 v_max
     else:
         velocity_mean = 0.0
         velocity_max = 0.0
 
     # 4. Trajectory dispersion (max distance from initial SOZ point)
     dispersion_dists = np.linalg.norm(trajectory - c_soz, axis=1)
-    trajectory_dispersion = float(np.max(dispersion_dists))
+    trajectory_dispersion = float(np.max(dispersion_dists))  #### 식 (11): SOZ 중심으로부터 최대 궤적 분산도 D_disp
 
     return {
         'min_dist_to_resect': min_dist_to_resect,
